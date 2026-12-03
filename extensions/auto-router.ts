@@ -48,8 +48,8 @@ function textOf(content: unknown): string {
 }
 
 /** Reads the session branch so omo's injected custom messages stay out of the classifier context. */
-function readPrevious(ctx: ExtensionContext): Previous {
-	const branch = ctx.sessionManager.getBranch();
+async function readPrevious(ctx: ExtensionContext): Promise<Previous> {
+	const branch = await ctx.sessionManager.getBranch();
 	let assistant = "";
 	for (let i = branch.length - 1; i >= 0; i--) {
 		const entry = branch[i];
@@ -288,7 +288,7 @@ export default function autoRouter(pi: ExtensionAPI): void {
 				const decision = await decide(
 					{ config, profile: active, prompt, ctxTokens, selectedThinking: selected, roomOf: roomFor(ctx), ...(current ? { current } : {}) },
 					async () => {
-						const result = await classify(ctx, config, readPrevious(ctx), prompt, request.signal);
+						const result = await classify(ctx, config, await readPrevious(ctx), prompt, request.signal);
 						classifierModel = result.model;
 						return result;
 					},
